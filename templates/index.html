@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart City | Emergency Communication</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Login Screen -->
+    <section id="login-screen" class="login-screen">
+
+        <div class="login-card">
+
+            <div class="brand-mark">SC</div>
+
+            <div class="login-heading">
+                <span class="eyebrow">SMART CITY NETWORK</span>
+                <h1>Emergency<br>Communication</h1>
+                <p>
+                    A centralized communication platform for
+                    emergency response departments.
+                </p>
+            </div>
+
+            <form id="login-form">
+
+                <label for="username">Department username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="e.g. Police, Hospital, Fire"
+                    maxlength="20"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" class="primary-button">
+                    Join communication network
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <p id="login-error" class="error"></p>
+
+            <div class="login-security">
+                <span class="status-dot"></span>
+                Network access available
+            </div>
+
+        </div>
+
+        <div class="login-footer">
+            SMART CITY DISASTER MANAGEMENT SYSTEM
+        </div>
+
+    </section>
+
+
+    <!-- Main Application -->
+    <div id="chat-screen" class="app-shell hidden">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="brand-icon">SC</div>
+
+                <div>
+                    <h2>Smart City</h2>
+                    <span>Response Network</span>
+                </div>
+
+            </div>
+
+            <div class="sidebar-section">
+
+                <span class="section-label">WORKSPACE</span>
+
+                <div class="nav-item active">
+                    <span class="nav-icon">▤</span>
+                    <span>Communication</span>
+                    <span class="nav-indicator"></span>
+                </div>
+
+            </div>
+
+            <div class="department-section">
+
+                <div class="section-heading">
+                    <span class="section-label">ACTIVE DEPARTMENTS</span>
+                    <span id="user-count" class="count-badge">0</span>
+                </div>
+
+                <ul id="users-list" class="users-list"></ul>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="network-card">
+                    <div class="network-card-top">
+                        <span class="status-dot"></span>
+                        <span>Network status</span>
+                    </div>
+                    <strong>Communication active</strong>
+                    <small>Real-time messaging enabled</small>
+                </div>
+
+                <div class="sidebar-user">
+                    <div class="avatar" id="sidebar-avatar">U</div>
+
+                    <div class="sidebar-user-info">
+                        <strong id="sidebar-username">User</strong>
+                        <span>Connected department</span>
+                    </div>
+
+                    <button id="exit-button" class="logout-button"
+                            title="Leave chat" aria-label="Leave chat">
+                        ↗
+                    </button>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-title">
+                    <span class="eyebrow">COMMUNICATION CENTER</span>
+                    <h1>Department Chat</h1>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="connection-status">
+                        <span class="status-dot"></span>
+                        <span id="connection-label">Connected</span>
+                    </div>
+
+                    <div class="topbar-divider"></div>
+
+                    <div class="profile-info">
+                        <div class="avatar small-avatar" id="top-avatar">U</div>
+                        <div>
+                            <strong id="current-username">User</strong>
+                            <span>Online</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <section class="chat-workspace">
+
+                <div class="chat-heading">
+
+                    <div>
+                        <div class="chat-title-row">
+                            <h2>Messages</h2>
+                            <span class="live-tag">
+                                <span class="status-dot"></span>
+                                LIVE
+                            </span>
+                        </div>
+
+                        <p>
+                            Communicate with connected emergency departments.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="chat-card">
+
+                    <div class="chat-toolbar">
+
+                        <div class="toolbar-label">
+                            <span class="toolbar-icon">◉</span>
+                            <span>Message destination</span>
+                        </div>
+
+                        <div class="message-options">
+
+                            <select id="message-type"
+                                    aria-label="Message type">
+                                <option value="all">Everyone</option>
+                                <option value="private">Private message</option>
+                            </select>
+
+                            <select id="receiver"
+                                    class="hidden"
+                                    aria-label="Select recipient">
+                                <option value="">Select department</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div id="messages" class="messages">
+
+                        <div class="empty-state">
+                            <div class="empty-icon">✉</div>
+                            <h3>Welcome to the communication center</h3>
+                            <p>
+                                Messages from connected departments
+                                will appear here.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="composer-area">
+
+                        <p id="message-error" class="error"></p>
+
+                        <form id="message-form" class="message-form">
+
+                            <input
+                                type="text"
+                                id="message-input"
+                                placeholder="Write a message to your network..."
+                                autocomplete="off"
+                            >
+
+                            <button type="submit" class="send-button">
+                                <span>Send message</span>
+                                <span class="send-arrow">➤</span>
+                            </button>
+
+                        </form>
+
+                        <div class="composer-hint">
+                            <span>Messages are delivered in real time.</span>
+                            <span>Smart City Response Network</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <footer class="main-footer">
+                    <span>SMART CITY DISASTER MANAGEMENT SYSTEM</span>
+                    <span>Emergency Response Communication Network</span>
+                </footer>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
